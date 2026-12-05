@@ -67,4 +67,4 @@ class MultiHeadAttention(nn.Module):
         out = out.transpose(1, 2).reshape(b, t, c)
         out = self.Wo(out)
 
-        return (out, new_cache) if use_cache else out
+        return (out, new_cache) if use_cache else out, new_cache
