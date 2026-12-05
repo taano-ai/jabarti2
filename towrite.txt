@@ -1,0 +1,78 @@
+**Why use non-linear activation functions?**
+
+- Without non-linearity, stacking layers is equivalent to one linear operation.
+- The network cannot learn complex patterns or relationships.
+- Non-linear activations (ReLU, sigmoid, tanh) let neural networks learn complex patterns.
+
+it's important to randomly initilizae weights and not setting them to  0
+
+Matrix multiplication: The number of columns in the first matrix must equal the number of rows in the second matrix
+
+weight shape alwyas is = neurons previous, neurons next 
+activations = [[2, 3]]       # (1, 2)
+activations.T                # (2, 1)
+
+output_gradient = [[-0.0003]]  # (1, 1)
+
+dW2 = activations.T @ output_gradient  # (2, 1)
+
+important claude notes:
+The rule: write the shapes side by side and look at the two touching numbers.
+
+inputs   @  weights
+(1, 2)   @  (2, 2)
+    ↑_____↑
+  these must be equal
+The inner numbers (the 2 and the 2) must match. If they match, @ works.
+The outer numbers (1 and 2) become the result’s shape: (1, 2).
+
+That’s the whole rule: (a, b) @ (b, c) → (a, c).
+Broadcasting in pytorch (add to your notes):
+
+It also works for 3 dimensions: compare shapes from the right, and any missing or size-1 dimension is stretched to match. A shorter shape like (4,) is treated as (1, 4), or even (1, 1, 4).
+
+Example: (2, 5, 4) + (5, 4) gives (2, 5, 4), where the same (5, 4) rows are added to each of the 2 stories.
+Next: the hidden layer’s weight and bias gradients. Use the same pattern as the output layer:
+
+gradient for weights = (inputs of this layer).T @ (gradient arriving at this layer’s z)
+notes:
+SHAPES: inputs (m,2)  W1 (2,3)  b1 (1,3)  W2 (3,1)  b2 (1,1)
+RULE: (a,b) @ (b,c) -> (a,c). Every gradient has its variable's shape.
+
+FORWARD
+  hidden_z = inputs @ W1 + b1
+  hidden_a = np.maximum(0, hidden_z)
+  output_z = hidden_a @ W2 + b2
+  prediction = 1 / (1 + np.exp(-output_z))
+
+BACKWARD
+  d_output_z = (prediction - y) / m
+  d_W2 = hidden_a.T @ d_output_z
+  d_b2 = np.sum(d_output_z, axis=0, keepdims=True)
+  d_hidden_z = (d_output_z @ W2.T) * (hidden_z > 0)
+  d_W1 = inputs.T @ d_hidden_z
+  d_b1 = np.sum(d_hidden_z, axis=0, keepdims=True)
+
+UPDATE: parameter -= learning_rate * gradient
+
+REMEMBER
+  - @ sums examples for weights; biases need np.sum(axis=0)
+  - /m once; ReLU mask uses *
+  - init outside the loop; forward again after the loop
+  - stuck? print every shape first
+
+GPU makers and their software: many companies make GPUs, and each has its own software layer that lets programs run on its chips.
+
+NVIDIA → CUDA (the most mature, so it dominates AI)
+AMD → ROCm
+Apple → Metal
+
+PyTorch talks to these layers for you. "cuda" means NVIDIA specifically.
+
+RAM vs VRAM:
+
+RAM belongs to the CPU, VRAM belongs to the GPU. They are separate chips with separate sizes.
+Data must be copied from RAM to VRAM before the GPU can use it.
+The model must fit in VRAM, so VRAM is usually the limit. Example: an 8 GB model on a 6 GB VRAM GPU gives an "out of memory" error, even with 16 GB RAM.
+
+nvidia-smi: a command that shows your NVIDIA GPU's name, memory used/total, and driver. If it errors, no GPU is attached.
