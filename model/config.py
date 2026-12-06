@@ -17,3 +17,15 @@ class MyConfig:
     @property
     def d_k(self):
         return self.d_model / self.n_heads
+
+    @classmethod
+    def tiny_config(cls):
+        return cls(              
+            vocab_size=16_000,
+            max_seq_len=128,
+            n_layers=4,
+            d_model=420,
+            n_heads=4,
+            dropout=0.1,
+            pad_id=1,
+            tie_weights=True)

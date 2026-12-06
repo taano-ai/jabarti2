@@ -2,14 +2,14 @@ from pathlib import Path
 
 import torch
 
-from tiny_config import make_config
-from gpt import GPT                           # CHANGE ME if your import differs
-from tokenizer import Tokenizer               # your wrapper
+from model.tiny_config import make_config
+from model.gpt import GPT                           # CHANGE ME if your import differs
+from model.tokenizer import Tokenizer               # your wrapper
 
 BASE_DIR = Path(__file__).parent
 TOKENIZER_PATH = BASE_DIR.parent / "assets" / "tokenizer.json"   # same path as pack.py
 
-PROMPT = "كان يا ما كان"        # also try an Arabic one
+PROMPT = "one day, "        # also try an Arabic one
 MAX_NEW_TOKENS = 50
 SAMPLE = False                      # False = always the top token; True = random sampling
 TEMPERATURE = 0.8

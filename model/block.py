@@ -1,8 +1,8 @@
 import torch
 import torch.nn as nn
-from config import MyConfig
-from attention import MultiHeadAttention
-from feed_forward import FeedForward
+from model.config import MyConfig
+from model.attention import MultiHeadAttention
+from model.feed_forward import FeedForward
 
 
 class TransformerBlock(nn.Module):

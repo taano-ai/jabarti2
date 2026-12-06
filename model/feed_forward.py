@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from config import MyConfig
+from model.config import MyConfig
 class FeedForward(nn.Module):
 
     def __init__(self, config: MyConfig):
