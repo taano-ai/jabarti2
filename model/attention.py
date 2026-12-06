@@ -1,7 +1,7 @@
 
 import torch
 import torch.nn as nn
-from config import MyConfig
+from model.config import MyConfig
 
 
 class MultiHeadAttention(nn.Module):

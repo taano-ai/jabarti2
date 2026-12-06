@@ -4,10 +4,10 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
-from config import MyConfig                      # CHANGE ME: your import paths
+from model.config import MyConfig                      # CHANGE ME: your import paths
 from dataset import PackedDataset
-from gpt import GPT
-from tiny_config import make_config
+from model.gpt import GPT
+from model.tiny_config import make_config
 # ---------- settings ----------
 OVERFIT = False
 MAX_STEPS = 1000

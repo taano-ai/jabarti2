@@ -1,6 +1,6 @@
 import torch.nn as nn 
 import torch 
-from config import MyConfig
+from model.config import MyConfig
 class InputEmbedding(nn.Module):
 
     def __init__(self, config: MyConfig):

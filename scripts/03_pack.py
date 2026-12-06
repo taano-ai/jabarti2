@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import random
 import numpy as np
-from tokenizer import Tokenizer
+from model.tokenizer import Tokenizer
 from tqdm import tqdm
 
 
