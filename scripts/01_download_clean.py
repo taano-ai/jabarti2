@@ -1,9 +1,12 @@
-from huggingface_hub import snapshot_download
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from huggingface_hub import snapshot_download
 import pandas as  pd
 import random
-"""step 0 """
+from paths import FILTERED_DIR
 
+"""step 0 """
 repo_id = "Gabrui/multilingual_TinyStories"
 folder = snapshot_download(
     repo_id=repo_id,
@@ -32,7 +35,7 @@ for language in ["arabic", "english"]:
         all_stories = all_stories[:n_keep]
         all_stories = all_stories[:n_keep]
 
-        output_dir = Path(__file__).parent.parent / "model" / "output"/ language
+        output_dir = FILTERED_DIR / language
         output_dir.mkdir(parents=True, exist_ok=True)
 
         output_path = output_dir / f"filtered_{split}.parquet"

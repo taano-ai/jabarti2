@@ -1,10 +1,12 @@
+import sys
 from pathlib import Path
-
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import torch
-
 from model.tiny_config import make_config
 from model.gpt import GPT                           # CHANGE ME if your import differs
 from model.tokenizer import Tokenizer               # your wrapper
+
+
 
 BASE_DIR = Path(__file__).parent
 TOKENIZER_PATH = BASE_DIR.parent / "assets" / "tokenizer.json"   # same path as pack.py

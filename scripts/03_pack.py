@@ -1,15 +1,14 @@
 import json                                           # NEW
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pandas as pd
 import random
 import numpy as np
-from model.tokenizer import Tokenizer
+from tokenizer.tokenizer import Tokenizer
 from tqdm import tqdm
+from paths import FILTERED_DIR, PACKED_DIR, TOKENIZER_PATH
 
-
-BASE_DIR = Path(__file__).parent
-TOKENIZER_PATH = BASE_DIR.parent / "assets" / "tokenizer.json"
-DATA_DIR = BASE_DIR / "output"
 tokenizer = Tokenizer.from_file(str(TOKENIZER_PATH))
 BATCH_SIZE = 1000
 
@@ -26,16 +25,23 @@ assert actual_eos_id == eos_id, f"<eos> ID mismatch: tokenizer says {actual_eos_
 stats = {}                                            # NEW
 
 for split in ("train", "test"):
-    files = sorted(DATA_DIR.rglob(f"filtered_{split}*.parquet"))
+    files = sorted(FILTERED_DIR.rglob(f"filtered_{split}*.parquet"))
+    if not files:
+        raise FileNotFoundError(
+            f"No filtered_{split} parquet files in {FILTERED_DIR}.\n"
+            "Run scripts/01_download_clean.py first."
+        )
     all_stories = []
 
     for f in files:
         df = pd.read_parquet(f)
         stories = df["story"]
         all_stories.extend(stories)
+    if not all_stories:
+        raise ValueError(f"The {split} files were found, but contain no stories.") 
     rng = random.Random(7)
     rng.shuffle(all_stories)
-    OUTPUT_PATH = BASE_DIR / f"{split}.bin"
+    OUTPUT_PATH = PACKED_DIR / f"{split}.bin"
 
     total_tokens = 0                                  # NEW: reset for each split
     with open(OUTPUT_PATH, "wb") as handle:
@@ -68,8 +74,8 @@ meta = {
     "train": stats["train"],
     "test": stats["test"],
 }
-(BASE_DIR / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-print("saved meta.json")
+(PACKED_DIR / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+print(f"saved meta.json to {PACKED_DIR / 'meta.json'}")
 
 
 # ---------------------------------------------------------------

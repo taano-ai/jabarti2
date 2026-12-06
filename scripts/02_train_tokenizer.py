@@ -1,12 +1,12 @@
-
+import sys
 from pathlib import Path
-
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pandas as pd
 from tokenizers import Tokenizer, models, trainers, decoders
 
-from normalizer import build_normalizer
-from pre_tokenizer import build_pretokenizer
-
+from tokenizer.normalizer import build_normalizer
+from tokenizer.pre_tokenizer import build_pretokenizer
+from paths import FILTERED_DIR, TOKENIZER_PATH
 
 VOCAB_SIZE = 16_000
 BATCH_SIZE = 1000
@@ -16,9 +16,6 @@ SPECIAL_TOKENS = [
     "<asst>", "<sys>", "<user>"
 ]
 
-BASE_DIR = Path(__file__).parent
-DATA_DIR = BASE_DIR / "output"
-TOKENIZER_PATH = BASE_DIR / "tokenizer_bilingual.json"
 MIN_FREQUENCY = 2
 
 def batches(files, batch_size=BATCH_SIZE):
@@ -31,8 +28,12 @@ def batches(files, batch_size=BATCH_SIZE):
             yield stories.iloc[start:start + batch_size].tolist()
 
 
-files = sorted(DATA_DIR.rglob("filtered_train*.parquet"))
-
+files = sorted(FILTERED_DIR.rglob("filtered_train*.parquet"))
+if not files:
+    raise FileNotFoundError(
+        f"No filtered_train parquet files in {FILTERED_DIR}.\n"
+        "Run scripts/01_download_clean.py first."
+    )
 tokenizer = Tokenizer(models.BPE(unk_token="<unk>"))
 tokenizer.normalizer = build_normalizer()
 tokenizer.pre_tokenizer = build_pretokenizer()
