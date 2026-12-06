@@ -1,9 +1,8 @@
+import sys
 from pathlib import Path
-
+sys.path.insert(0, Path(__file__).resolve().parent.parent)
 from tokenizers import Tokenizer as HFTokenizer
-
-TOKENIZER_PATH = Path(__file__).parent / "assets" / "tokenizer.json"
-
+from paths import TOKENIZER_PATH
 
 class Tokenizer:
     UNK, PAD, EOS, BOS, ASST, SYS,  USER = 0, 1, 2, 3, 4, 5, 6
@@ -15,6 +14,11 @@ class Tokenizer:
 
     @classmethod
     def from_file(cls, path: Path = TOKENIZER_PATH) -> "Tokenizer":
+        path = Path(path)
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"No tokenizer at {path}.\nBuild it first with scripts/02_train_tokenizer.py"
+            )
         return cls(HFTokenizer.from_file(str(path)))
 
     def normalize(self, text: str) -> str:

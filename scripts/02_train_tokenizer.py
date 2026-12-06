@@ -52,6 +52,7 @@ tokenizer.train_from_iterator(
     # len(df)
 )
 
+TOKENIZER_PATH.parent.mkdir(parents=True, exist_ok=True)
 tokenizer.save(str(TOKENIZER_PATH))
 
 
