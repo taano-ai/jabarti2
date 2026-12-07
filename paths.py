@@ -14,8 +14,7 @@ CKPT_DIR = ROOT / "checkpoints"             # checkpoint.pt
 
 TOKENIZER_PATH = ASSETS_DIR / "tokenizer.json"
 CHECKPOINT_PATH = CKPT_DIR / "checkpoint.pt"
-
-
+DATASET_REPO_ID = "Gabrui/multilingual_TinyStories"
 if __name__ == "__main__":                  # runs only when you run this file directly
     for name, value in list(globals().items()):
         if name.isupper():

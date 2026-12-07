@@ -1,0 +1,22 @@
+{
+  "source": "Gabrui/multilingual_TinyStories",
+  "languages": [
+    "arabic",
+    "english"
+  ],
+  "stories_per_language": {
+    "train": 100000,
+    "test": 5000
+  },
+  "dtype": "uint16",
+  "vocab_size": 16000,
+  "shuffle_seed": 7,
+  "train": {
+    "documents": 200000,
+    "tokens": 32289797
+  },
+  "test": {
+    "documents": 10000,
+    "tokens": 1609484
+  }
+}

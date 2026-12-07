@@ -7,22 +7,21 @@ import random
 import numpy as np
 from tokenizer.tokenizer import Tokenizer
 from tqdm import tqdm
-from paths import FILTERED_DIR, PACKED_DIR, TOKENIZER_PATH
+from paths import FILTERED_DIR, PACKED_DIR, TOKENIZER_PATH, DATASET_REPO_ID
 
 tokenizer = Tokenizer.from_file(str(TOKENIZER_PATH))
 BATCH_SIZE = 1000
-
+SEED = 7
 bos_id = tokenizer.BOS
 eos_id = tokenizer.EOS
 
-# guards: crash loudly if the hardcoded IDs don't match the real tokenizer
 actual_bos_id = tokenizer._tokenizer.token_to_id("<bos>")
 assert actual_bos_id == bos_id, f"<bos> ID mismatch: tokenizer says {actual_bos_id}, constant is {bos_id}"
 
 actual_eos_id = tokenizer._tokenizer.token_to_id("<eos>")
 assert actual_eos_id == eos_id, f"<eos> ID mismatch: tokenizer says {actual_eos_id}, constant is {eos_id}"
 
-stats = {}                                            # NEW
+stats = {}                                         
 
 for split in ("train", "test"):
     files = sorted(FILTERED_DIR.rglob(f"filtered_{split}*.parquet"))
@@ -39,13 +38,15 @@ for split in ("train", "test"):
         all_stories.extend(stories)
     if not all_stories:
         raise ValueError(f"The {split} files were found, but contain no stories.") 
-    rng = random.Random(7)
+    rng = random.Random(SEED)
     rng.shuffle(all_stories)
+    
+    PACKED_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH = PACKED_DIR / f"{split}.bin"
 
-    total_tokens = 0                                  # NEW: reset for each split
+    total_tokens = 0                              
     with open(OUTPUT_PATH, "wb") as handle:
-        for start in tqdm(range(0, len(all_stories), BATCH_SIZE), desc="Encoding.."):
+        for start in tqdm(range(0, len(all_stories), BATCH_SIZE), desc="Encoding...", colour="green"):
             batch = all_stories[start:start + BATCH_SIZE]
             encodings = tokenizer.encode_batch(batch)
             stream = []
@@ -54,39 +55,30 @@ for split in ("train", "test"):
                 stream.extend(encoding)
                 stream.append(eos_id)
 
-            total_tokens += len(stream)               # NEW: count before writing
+            total_tokens += len(stream)       
             np.asarray(stream, dtype=np.uint16).tofile(handle)
 
-    stats[split] = {"documents": len(all_stories), "tokens": total_tokens}   # NEW
+    stats[split] = {"documents": len(all_stories), "tokens": total_tokens}   
 
-print("Successfully saved all token IDs!")
-
-# NEW: record how these .bin files were made
+print(f"Successfully saved token IDs!")
+# save metadata
 meta = {
-    "source": "Gabrui/multilingual_TinyStories",
+    "source": DATASET_REPO_ID,
     "languages": ["arabic", "english"],
     "stories_per_language": {"train": 100_000, "test": 5_000},
     "dtype": "uint16",
     "vocab_size": tokenizer.vocab_size,
-    "bos_id": bos_id,
-    "eos_id": eos_id,
-    "shuffle_seed": 7,
+    "shuffle_seed": SEED,
     "train": stats["train"],
     "test": stats["test"],
 }
-(PACKED_DIR / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-print(f"saved meta.json to {PACKED_DIR / 'meta.json'}")
+Metadata_Path = PACKED_DIR / "meta.json"
+Metadata_Path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+print(f"saved meta.json to {Metadata_Path}")
 
-
-# ---------------------------------------------------------------
-# TESTS: uncomment to read the files back (select the block, Ctrl+/)
-# ---------------------------------------------------------------
 
 # for split in ("train", "test"):
 #     arr = np.memmap(BASE_DIR / f"{split}.bin", dtype=np.uint16, mode="r")
 #     print(split, arr.shape, "max id:", arr.max(), "| MB:", arr.nbytes / 1e6)
 #     print("bos:", (arr == tokenizer.BOS).sum(), "| eos:", (arr == tokenizer.EOS).sum())
 #
-# arr = np.memmap(BASE_DIR / "train.bin", dtype=np.uint16, mode="r")
-# print(tokenizer.decode(arr[:150].tolist(), skip_special_tokens=False))
-# print(tokenizer.decode(arr[5_000_000:5_000_200].tolist(), skip_special_tokens=False))

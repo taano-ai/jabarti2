@@ -4,12 +4,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from huggingface_hub import snapshot_download
 import pandas as  pd
 import random
-from paths import FILTERED_DIR
+from paths import FILTERED_DIR, DATASET_REPO_ID
 
 """step 0 """
-repo_id = "Gabrui/multilingual_TinyStories"
+
 folder = snapshot_download(
-    repo_id=repo_id,
+    repo_id=DATASET_REPO_ID,
     repo_type="dataset",
     allow_patterns=[
     "arabic/train-00000-of-*.parquet",
@@ -19,7 +19,7 @@ folder = snapshot_download(
 )
 
 N = 100_000
-
+SEED = 7
 for language in ["arabic", "english"]:
     for split in ["train", "test"]:
         files = sorted((Path(folder)/language).rglob(f"{split}-*.parquet"))
@@ -29,7 +29,7 @@ for language in ["arabic", "english"]:
             stories = df["story"].dropna().str.strip()
             stories = stories[stories != ""].tolist()
             all_stories.extend(stories)
-        rng = random.Random(7)
+        rng = random.Random(SEED)
         rng.shuffle(all_stories)
         n_keep = 5_000 if split == "test" else N
         all_stories = all_stories[:n_keep]
