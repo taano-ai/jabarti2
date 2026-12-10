@@ -13,7 +13,7 @@ from chat import format_chat, system_for
 
 
 @torch.no_grad()
-def generate_ids(model, prompt_ids, config, eos_id=None, device=None):
+def generate_ids(model, prompt_ids, config, eos_id=None, device=None, tokenizer=None):
     """Continue prompt_ids, returning prompt and continuation together.
 
     One sequence at a time. Batched generation needs left-padding and an
@@ -35,16 +35,17 @@ def generate_ids(model, prompt_ids, config, eos_id=None, device=None):
 
     for _ in range(config.max_new_tokens):
         if ids.size(1) >= max_seq_len:
+            print("Maximum context length reached.")
             break
 
         logits, loss, updated_caches = model(
             next_input, kv_cache=kv_caches, use_cache=config.use_cache
         )
-
         kv_caches = updated_caches
 
         # (1, T, vocab) -> (vocab,): only the last position predicts the next token
         next_id = sample(logits[0, -1], config, generator=generator)
+        print("generated", tokenizer.decode([next_id]))
 
         ids = torch.cat([ids, torch.tensor([[next_id]], device=device)], dim=1)
 
@@ -57,9 +58,6 @@ def generate_ids(model, prompt_ids, config, eos_id=None, device=None):
             next_input = ids
 
     return ids[0].tolist()
-
-    # ids.tolist()      →  [[2, 11, 12, 13, 99]]   nested: a list of sequences
-    # ids[0].tolist()   →   [2, 11, 12, 13, 99]    flat: one sequence of ints
 
 
 def generate(model, tokenizer, prompt, config, device=None, chat: bool=False):
@@ -79,7 +77,7 @@ def generate(model, tokenizer, prompt, config, device=None, chat: bool=False):
         prompt_ids, _ = format_chat(tokenizer, prompt, system=system_for(prompt))
 
     produced_ids = generate_ids(
-        model, prompt_ids, config, eos_id=tokenizer.EOS, device=device
+        model, prompt_ids, config, eos_id=tokenizer.EOS, device=device, tokenizer=tokenizer
     )
 
     response_ids = produced_ids[len(prompt_ids):]

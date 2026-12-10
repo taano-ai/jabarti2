@@ -60,17 +60,7 @@ def top_p_filter(logits, p):
     removed[0] = False
 
     filtered = values.masked_fill(removed, float("-inf"))
-
     # put them back in token order
-
-    # out : [1.0, 3.0, -inf, 2.0, -inf]     back to tok0..tok4
-    #     → [0.09, 0.665, 0.0, 0.245, 0.0]
-
-    # out.scatter_(-1, indices, filtered)
-    # means:
-    # for j in range(len(filtered)):
-    #   out[ indices[j] ] = filtered[j]
-
     return torch.empty_like(logits).scatter_(-1, indices, filtered)
 
 def sample(logits, config, generator=None):
