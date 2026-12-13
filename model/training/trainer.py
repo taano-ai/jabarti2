@@ -9,10 +9,10 @@ import torch
 import torch.nn.functional as F
 from tqdm import tqdm
 
-from jabarti_llm.config import GenerationConfig
-from jabarti_llm.generation import generate
-from jabarti_llm.training.checkpoint import save_checkpoint
-from jabarti_llm.training.schedule import cosine_with_warmup
+from config import GenerationConfig
+from model import generate
+from training.checkpoint import save_checkpoint
+from training.schedule import cosine_with_warmup
 
 
 def document_cross_entropy(logits, targets, pad_id):
