@@ -42,7 +42,8 @@ def document_cross_entropy(logits, targets, pad_id):
     
     real = (targets != pad_id).float()                  # (B, T)
     tokens_per_example = real.sum(dim=1).clamp(min=1.0)  # never divide by zero
-    per_example = (per_token * real).sum(dim=1) / tokens_per_example   # (B,)
+    # per_example = (per_token * real).sum(dim=1) / tokens_per_example   # (B,)
+    per_example = per_token.sum(dim=1) / tokens_per_example
 
     return per_example.mean()
     
@@ -157,7 +158,9 @@ class Trainer:
 
             # norm = 0.6: it's under 1.0, so nothing changes.
             # norm = 5.0: every gradient is multiplied by 1/5, so the norm becomes 1.0.
-            
+            # Gradient clipping prevents excessively large gradients
+            # from causing huge weight updates which causes
+            # overshooting and oscillation (unstable training)
             grad_norm = torch.nn.utils.clip_grad_norm_(
                 self.model.parameters(), self.config.grad_clip
             )
@@ -177,6 +180,8 @@ class Trainer:
         model has learned, not on how documents happened to be grouped into
         this batch.
         """
+        # Evaluates the model on unseen data to 
+        # check how well it generalizes and detect overfitting.
 
         if self.eval_loader is None:
             return None
@@ -242,22 +247,17 @@ class Trainer:
             print_every = config.print_every or config.log_every
             if self.step % print_every == 0:
                 tqdm.write(
-                    f"  step {self.step:>6}  loss {loss:.4f}"
-                    f"  lr {learning_rate:.2e}"
-                )
+                    f" step {self.step:>6}  loss {loss:.4f}"
+                    f" lr {learning_rate:.2e}")
 
             if config.eval_every and self.step % config.eval_every == 0:
                 eval_loss = self.evaluate()
                 if eval_loss is not None:
-                    self._log(
-                        {"eval_loss": eval_loss}
-                    )
-                    tqdm.write(f"  step {self.step:>6}  eval_loss {eval_loss:.4f}")
+                    self._log({"eval_loss": eval_loss})
+                    tqdm.write(f" step {self.step:>6}  eval_loss {eval_loss:.4f}")
 
             if config.save_every and self.step % config.save_every == 0:
-                self.save(
-                    f"{config.run_name}_step{self.step}.pt"
-                )
+                self.save(f"{config.run_name}_step{self.step}.pt")
 
             if config.sample_every and self.step % config.sample_every == 0:
                 self._sample()
