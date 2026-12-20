@@ -295,8 +295,7 @@ class Trainer:
         if self.tracker is not None:
             self.tracker.log_table(
                 "samples",
-                columns=columns, rows=rows, step=self.step
-            )
+                columns=columns, rows=rows, step=self.step)
 
         self.model.train()
 

@@ -116,18 +116,17 @@ class TrainingConfig:
     sample_chat: bool = False # wrap sample prompts in the chat template (finetuning)
     sample_max_new_tokens: int = 60
     sample_prompts: tuple[str, ...] = (
-        "وُلد في مدينة بغداد عام",              # biography
-        "The early life of",                        # biography
-        "تقع هذه المدينة في شمال",              # geography
-        "This city is located on the eastern coast of",  # geography
-        "شهدت الحرب العالمية الثانية",          # history
-        "During the nineteenth century,",            # history
-        "يُعرف هذا الفنان بأعماله في مجال",    # arts
-        "The film was directed by",                  # arts
-        "فاز الفريق بالبطولة بعد",              # sports
-        "The scientific study found that",           # science
+        "في صباح يوم جميل، استيقظ طفل صغير ووجد",
+        "كان هناك أرنب صغير يعيش في غابة بعيدة، وفي يوم من الأيام",
+        "خرجت ليلى مع والدها إلى السوق، لكنها لاحظت",
+        "ذات ليلة، سمع أحمد صوتًا غريبًا قادمًا من",
+        "كان القط الصغير يحلم بأن يصبح",
+        "One morning, a little boy found a mysterious box in his garden.",
+        "Once upon a time, there was a little rabbit who wanted to",
+        "Emma was walking through the forest when she suddenly saw",
+        "Tom had never been afraid of the dark until one night",
+        "A little bird wanted to learn how to fly, but",
     )
-
 def unique_run_name(base: str) -> str:
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     return f"run-{random.randint(0, 9999):04d}-{base}-{stamp}"
