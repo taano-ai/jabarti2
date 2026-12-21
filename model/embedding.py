@@ -1,9 +1,9 @@
 import torch.nn as nn 
 import torch 
-from model.config import MyConfig
+from .config import ModelConfig
 class InputEmbedding(nn.Module):
 
-    def __init__(self, config: MyConfig):
+    def __init__(self, config: ModelConfig):
         super().__init__()
         self.max_seq_len =  config.max_seq_len
         self.dropout = nn.Dropout(config.dropout)

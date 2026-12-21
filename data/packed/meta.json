@@ -6,7 +6,7 @@
   ],
   "stories_per_language": {
     "train": 100000,
-    "test": 5000
+    "eval": 5000
   },
   "dtype": "uint16",
   "vocab_size": 16000,
@@ -15,7 +15,7 @@
     "documents": 200000,
     "tokens": 32289797
   },
-  "test": {
+  "eval": {
     "documents": 10000,
     "tokens": 1609484
   }

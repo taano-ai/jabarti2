@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-sys.path.insert(0, Path(__file__).resolve().parent.parent)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from tokenizers import Tokenizer as HFTokenizer
 from paths import TOKENIZER_PATH
 
@@ -18,6 +18,7 @@ class Tokenizer:
         if not path.is_file():
             raise FileNotFoundError(
                 f"No tokenizer at {path}.\nBuild it first with scripts/02_train_tokenizer.py"
+                " or run setup.sh file for the whole setup"
             )
         return cls(HFTokenizer.from_file(str(path)))
 

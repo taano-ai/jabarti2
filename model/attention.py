@@ -1,12 +1,12 @@
 
 import torch
 import torch.nn as nn
-from model.config import MyConfig
+from .config import ModelConfig
 
 
 class MultiHeadAttention(nn.Module):
 
-    def __init__(self, config: MyConfig):
+    def __init__(self, config: ModelConfig):
         super().__init__()
 
         self.d_model = config.d_model
@@ -67,4 +67,4 @@ class MultiHeadAttention(nn.Module):
         out = out.transpose(1, 2).reshape(b, t, c)
         out = self.Wo(out)
 
-        return (out, new_cache) if use_cache else out, new_cache
+        return out, new_cache

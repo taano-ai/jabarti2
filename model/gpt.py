@@ -11,8 +11,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from model.block import TransformerBlock
-from model.embedding import InputEmbedding
+from .block import TransformerBlock
+from .embedding import InputEmbedding
 
 
 class GPT(nn.Module):

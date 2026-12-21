@@ -3,7 +3,6 @@ config.py -- the single source of truth for every model dimension
 """
 
 import math
-import random
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -112,7 +111,7 @@ class TrainingConfig:
     checkpoint_dir: str = "checkpoints"
     seed: int = 0
 
-    sample_every: int = 500
+    sample_every: int = 2
     sample_chat: bool = False # wrap sample prompts in the chat template (finetuning)
     sample_max_new_tokens: int = 60
     sample_prompts: tuple[str, ...] = (
@@ -128,8 +127,8 @@ class TrainingConfig:
         "A little bird wanted to learn how to fly, but",
     )
 def unique_run_name(base: str) -> str:
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    return f"run-{random.randint(0, 9999):04d}-{base}-{stamp}"
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
+    return f"{base}-{stamp}"
 
 def steps_for_epochs(num_examples, batch_size, accumulation_steps, epochs):
     effective_batch = batch_size * accumulation_steps

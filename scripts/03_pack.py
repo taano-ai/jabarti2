@@ -23,7 +23,7 @@ assert actual_eos_id == eos_id, f"<eos> ID mismatch: tokenizer says {actual_eos_
 
 stats = {}                                         
 
-for split in ("train", "test"):
+for split in ("train", "eval"):
     files = sorted(FILTERED_DIR.rglob(f"filtered_{split}*.parquet"))
     if not files:
         raise FileNotFoundError(
@@ -65,19 +65,19 @@ print(f"Successfully saved token IDs!")
 meta = {
     "source": DATASET_REPO_ID,
     "languages": ["arabic", "english"],
-    "stories_per_language": {"train": 100_000, "test": 5_000},
+    "stories_per_language": {"train": 100_000, "eval": 5_000},
     "dtype": "uint16",
     "vocab_size": tokenizer.vocab_size,
     "shuffle_seed": SEED,
     "train": stats["train"],
-    "test": stats["test"],
+    "eval": stats["eval"],
 }
 Metadata_Path = PACKED_DIR / "meta.json"
 Metadata_Path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 print(f"saved meta.json to {Metadata_Path}")
 
 
-# for split in ("train", "test"):
+# for split in ("train", "eval"):
 #     arr = np.memmap(BASE_DIR / f"{split}.bin", dtype=np.uint16, mode="r")
 #     print(split, arr.shape, "max id:", arr.max(), "| MB:", arr.nbytes / 1e6)
 #     print("bos:", (arr == tokenizer.BOS).sum(), "| eos:", (arr == tokenizer.EOS).sum())

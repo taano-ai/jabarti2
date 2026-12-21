@@ -12,26 +12,22 @@ import argparse
 import random
 import sys
 from pathlib import Path
-
+from tokenizer import Tokenizer
 import torch
 from torch.utils.data import DataLoader, Subset
-
-from jabarti_llm import (
+from model import (
     GPT,
     ModelConfig,
     PackedDataset,
-    Tokenizer,
     Tracker,
     Trainer,
     TrainingConfig,
     collate_fn,
     load_checkpoint,
 )
-from jabarti_llm.config import steps_for_epochs, unique_run_name
-
+from model.config import steps_for_epochs, unique_run_name
+from paths import PACKED_DIR
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
-PACKED_DIR = Path("scripts/ch03-build-tokenizer/output")
 
 def _make_loader(dataset, training_config, model_config,
                   use_shuffle: bool=True, shuffle_seed: int=42):

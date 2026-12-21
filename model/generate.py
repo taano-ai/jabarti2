@@ -8,12 +8,12 @@ wastes almost all of the work, which is what the KV cache fixes.
 
 import torch
 
-from sampling import sample
-from chat import format_chat, system_for
+from .sampling import sample
+from .chat import format_chat, system_for
 
 
 @torch.no_grad()
-def generate_ids(model, prompt_ids, config, eos_id=None, device=None, tokenizer=None):
+def generate_ids(model, prompt_ids, config, eos_id=None, device=None):
     """Continue prompt_ids, returning prompt and continuation together.
 
     One sequence at a time. Batched generation needs left-padding and an
@@ -45,7 +45,7 @@ def generate_ids(model, prompt_ids, config, eos_id=None, device=None, tokenizer=
 
         # (1, T, vocab) -> (vocab,): only the last position predicts the next token
         next_id = sample(logits[0, -1], config, generator=generator)
-        print("generated", tokenizer.decode([next_id]))
+
 
         ids = torch.cat([ids, torch.tensor([[next_id]], device=device)], dim=1)
 
@@ -77,8 +77,7 @@ def generate(model, tokenizer, prompt, config, device=None, chat: bool=False):
         prompt_ids, _ = format_chat(tokenizer, prompt, system=system_for(prompt))
 
     produced_ids = generate_ids(
-        model, prompt_ids, config, eos_id=tokenizer.EOS, device=device, tokenizer=tokenizer
-    )
+        model, prompt_ids, config, eos_id=tokenizer.EOS, device=device)
 
     response_ids = produced_ids[len(prompt_ids):]
     return tokenizer.decode(response_ids)

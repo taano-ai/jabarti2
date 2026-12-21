@@ -9,29 +9,13 @@ import torch
 import torch.nn.functional as F
 from tqdm import tqdm
 
-from config import GenerationConfig
-from model import generate
-from training.checkpoint import save_checkpoint
-from training.schedule import cosine_with_warmup
+from .config import GenerationConfig
+from .generate import generate
+from .checkpoint import save_checkpoint
+from .schedule import cosine_with_warmup
 
 
 def document_cross_entropy(logits, targets, pad_id):
-    """Next-token loss, averaged once per document rather than once per token.
-
-    Standard language-model training averages over every token, which lets a
-    long chunk outvote a short one just by having more positions in it. ch02's
-    Check-8 flagged exactly that imbalance (an 83-chunk article dominating a
-    single-chunk one); the fix this course applies is capping chunks per
-    article before training ever sees them (ch02's hard cap), so no per-row
-    weight needs to travel through the batch. This function carries the other
-    half of that lesson: within a batch, a chunk's own token count should not
-    decide its influence either, so the average happens in two stages:
-
-      1. mean over the real tokens WITHIN a document, so length stops mattering
-      2. plain mean ACROSS documents in the batch
-
-    Padded positions are excluded from both stages.
-    """
 
     per_token = F.cross_entropy(
         logits.reshape(-1, logits.size(-1)),
@@ -246,15 +230,15 @@ class Trainer:
 
             print_every = config.print_every or config.log_every
             if self.step % print_every == 0:
-                tqdm.write(
-                    f" step {self.step:>6}  loss {loss:.4f}"
-                    f" lr {learning_rate:.2e}")
+             tqdm.write(f"step: {self.step:<6} | "
+                    f"loss: {loss:.4f} | "
+                    f"lr: {learning_rate:.2e}")
 
             if config.eval_every and self.step % config.eval_every == 0:
                 eval_loss = self.evaluate()
                 if eval_loss is not None:
                     self._log({"eval_loss": eval_loss})
-                    tqdm.write(f" step {self.step:>6}  eval_loss {eval_loss:.4f}")
+                    tqdm.write(f"step {self.step}: eval_loss {eval_loss:.4f}")
 
             if config.save_every and self.step % config.save_every == 0:
                 self.save(f"{config.run_name}_step{self.step}.pt")
@@ -279,16 +263,18 @@ class Trainer:
         rows = []
         columns = ["step", "prompt", "completion"]
 
-        for i, prompt in enumerate(prompts):
+        for _, prompt in enumerate(prompts):
             response = generate(
                 self.model, self.tokenizer, prompt, self.sample_config,
                 device=self.device,
                 chat=self.config.sample_chat
             )
-
             row = [self.step, prompt, response]
-            log_line = f"  step {self.step:>6}  sample {prompt!r} -> {response!r}"
-
+            log_line = (
+                f"\n[STEP {self.step}] Generated Sample\n"
+                f"  Prompt:     {prompt}\n"
+                f"  Completion: {response}\n"
+                f"{'─' * 60}")
             rows.append(row)
             tqdm.write(log_line)
 

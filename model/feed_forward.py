@@ -1,9 +1,9 @@
-import torch
+
 import torch.nn as nn
-from model.config import MyConfig
+from .config import ModelConfig
 class FeedForward(nn.Module):
 
-    def __init__(self, config: MyConfig):
+    def __init__(self, config: ModelConfig):
         super().__init__()
         self.fc1 = nn.Linear(config.d_model, config.d_ff)
         self.act = nn.GELU(approximate="tanh")

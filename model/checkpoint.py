@@ -3,7 +3,7 @@ from pathlib import Path
 
 import torch
 
-from config import ModelConfig
+from .config import ModelConfig
 
 
 def save_checkpoint(path, model, optimizer=None, scheduler=None, step=0, metrics=None):

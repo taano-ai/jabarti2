@@ -37,7 +37,7 @@ for language in ["arabic", "english"]:
 
         output_dir = FILTERED_DIR / language
         output_dir.mkdir(parents=True, exist_ok=True)
-
+        split = "eval" if split == "test" else split
         output_path = output_dir / f"filtered_{split}.parquet"
 
         pd.DataFrame({"story": all_stories}).to_parquet(

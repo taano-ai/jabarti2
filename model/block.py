@@ -1,13 +1,13 @@
 import torch
 import torch.nn as nn
-from model.config import MyConfig
-from model.attention import MultiHeadAttention
-from model.feed_forward import FeedForward
+from .config import ModelConfig
+from .attention import MultiHeadAttention
+from .feed_forward import FeedForward
 
 
 class TransformerBlock(nn.Module):
 
-    def __init__(self, config: MyConfig):
+    def __init__(self, config: ModelConfig):
         super().__init__()
 
         self.attn = MultiHeadAttention(config)
@@ -19,7 +19,6 @@ class TransformerBlock(nn.Module):
     def forward(self, x, use_cache=False, kv_cache=None):
 
         att_out, updated_cache  = self.attn(self.ln1(x), use_cache, kv_cache)
-
         x = x + self.dropout(att_out)
 
         ff_out = self.ffn(self.ln2(x))

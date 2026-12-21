@@ -4,18 +4,19 @@ from typing import Self
 import numpy as np
 import torch
 from torch.utils.data import Dataset
-from config import MyConfig
+from .config import ModelConfig
 
 
 class PackedDataset(Dataset):
     """Fixed-length (max_seq_len + 1) windows sliced from a flat uint16 binary file."""
 
-    def __init__(self, path: str | Path, config: MyConfig) -> None:
+    def __init__(self, path: str | Path, config: ModelConfig) -> None:
         self.path = Path(path)
         if not self.path.exists():
             raise FileNotFoundError(
                 f"No packed corpus at {self.path}.\n"
                 f"Build it first with uv run scripts/03_pack.py"
+                " or run setup.sh file for the whole setup"
             )
 
         self.tokens = np.memmap(self.path, dtype=np.uint16, mode="r")
@@ -31,7 +32,7 @@ class PackedDataset(Dataset):
             )
 
     @classmethod
-    def from_meta(cls, path: str | Path, config: MyConfig) -> Self:
+    def from_meta(cls, path: str | Path, config: ModelConfig) -> Self:
         """Instantiate dataset and attach sibling meta.json metadata."""
         dataset = cls(path, config)
         meta_path = Path(path).parent / "meta.json"
