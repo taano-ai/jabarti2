@@ -93,3 +93,20 @@ Dataset:  [W0, W1, W2, W3, W4, W5]
 DataLoader:
 Batch 1: [W0, W1, W2]
 Batch 2: [W3, W4, W5]
+
+
+Original stories (Arabic + English)
+          ↓
+Tokenizer
+          ↓
+train.bin (token IDs)
+          ↓
+Dataset (retrieves fixed-length windows)
+          ↓
+DataLoader (groups windows into batches)
+          ↓
+Model (learns patterns and predicts next tokens)
+          ↓
+Loss (measures prediction errors)
+          ↓
+Optimizer (updates model weights)
