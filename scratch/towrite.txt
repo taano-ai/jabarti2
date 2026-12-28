@@ -76,3 +76,20 @@ Data must be copied from RAM to VRAM before the GPU can use it.
 The model must fit in VRAM, so VRAM is usually the limit. Example: an 8 GB model on a 6 GB VRAM GPU gives an "out of memory" error, even with 16 GB RAM.
 
 nvidia-smi: a command that shows your NVIDIA GPU's name, memory used/total, and driver. If it errors, no GPU is attached.
+
+- Window: one sequence of tokens.
+- Batch: a group of windows.
+- Dataset: the collection of all windows.
+- Epoch: one complete pass through the Dataset.
+
+No. Batch size =  x
+<=> x is number of windows inside the batch
+
+The DataLoader groups individual windows into batches.
+
+For example:
+Dataset:  [W0, W1, W2, W3, W4, W5]
+
+DataLoader:
+Batch 1: [W0, W1, W2]
+Batch 2: [W3, W4, W5]
