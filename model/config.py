@@ -41,14 +41,12 @@ class ModelConfig:
     def jabarti(cls):
         return cls(
             d_model=512, n_heads=8, n_layers=8,
-            dropout=0.05
-        )
+            dropout=0.05)
 
     @classmethod
     def tiny(cls):
         return cls(
-            d_model=128, n_heads=4, n_layers=2, max_seq_len=256
-        )
+            d_model=128, n_heads=4, n_layers=2, max_seq_len=256)
     
 @dataclass
 class GenerationConfig:
@@ -75,13 +73,10 @@ class GenerationConfig:
 
 @dataclass
 class TrainingConfig:
-    """How to train, kept separate from what to train.
+    """Settings that control how the model is trained.
 
-    ModelConfig describes the model and has to match a checkpoint exactly.
-    This does not: the same weights can be trained again at a different
-    learning rate on a different corpus, which is precisely what ch10 does.
-    Keeping them apart is what makes continued pretraining a config change
-    rather than a code change.
+    Unlike ModelConfig, these can change without changing the
+    model architecture or weights.
     """
 
     learning_rate: float = 3e-4
@@ -131,6 +126,7 @@ def unique_run_name(base: str) -> str:
     return f"{base}-{stamp}"
 
 def steps_for_epochs(num_examples, batch_size, accumulation_steps, epochs):
+    """num_examples: the number of windows in the entire training dataset"""
     effective_batch = batch_size * accumulation_steps
     steps_per_epoch = math.ceil(num_examples / effective_batch)
     return max(1, math.ceil(epochs * steps_per_epoch) )

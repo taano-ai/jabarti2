@@ -95,6 +95,7 @@ Batch 1: [W0, W1, W2]
 Batch 2: [W3, W4, W5]
 
 
+
 Original stories (Arabic + English)
           ↓
 Tokenizer
@@ -110,3 +111,15 @@ Model (learns patterns and predicts next tokens)
 Loss (measures prediction errors)
           ↓
 Optimizer (updates model weights)
+=======
+Let's separate the two:
+1. Forward pass: The model calculates predictions. During this process, PyTorch stores intermediate values called activations because it needs them later to calculate gradients.
+2. Backward pass: PyTorch uses those saved activations to calculate gradients.
+3. Optimizer step: The optimizer uses the gradients to update the model's weights.
+The important part is that activations take significant memory, especially with large batches.
+
+That's why gradient accumulation helps:
+- Process 24 windows → forward + backward → activations can be released.
+- Process the next 24 windows → forward + backward.
+- Repeat 6 times.
+- Update weights once.
