@@ -24,7 +24,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 def _make_loader(dataset, training_config, model_config,
                   use_shuffle: bool=True, shuffle_seed: int=42):
     
-    generator = None
+    generator = None #controls randomness of shuffling
     if use_shuffle:
         shuffle_seed = shuffle_seed if shuffle_seed is not None else 42
         generator = torch.Generator().manual_seed(shuffle_seed)
@@ -34,10 +34,9 @@ def _make_loader(dataset, training_config, model_config,
         batch_size=training_config.batch_size,
         shuffle=use_shuffle,
         generator=generator,
-        collate_fn=lambda examples: collate_fn(
-            examples, pad_id=model_config.pad_id
+        collate_fn=lambda batch_items: collate_fn(
+            batch_items, pad_id=model_config.pad_id)
         )
-    )
 
 def _load_packed(path, model_config, limit=None):
     """Open a packed .bin as a dataset of fixed-length windows."""
@@ -49,11 +48,11 @@ def _load_packed(path, model_config, limit=None):
 
     if limit is not None and limit < len(dataset):
         dataset = Subset(dataset, range(limit))
-        print(f"  --limit {limit:,}: using the first {len(dataset):,} windows")
+        print(f"--limit {limit:,}: using the first {len(dataset):,} windows")
 
     return dataset
 
-def log_packing_samples(dataset, tokenizer, n=3, seed=0):
+def log_packing_samples(dataset, tokenizer, n=3, seed=None):
     """Print n random windows, decoded, so packing is visible rather than assumed."""
     rng = random.Random(seed)
     indices = rng.sample(range(len(dataset)), min(n, len(dataset)))
@@ -116,7 +115,10 @@ def main():
                              "(default: checkpoints)")
     parser.add_argument("--save-every", type=int,
                         help="save a checkpoint every N steps (0 disables)")
-
+    parser.add_argument(
+    "--log-packing",
+        action="store_true",
+        help="print random packed-data samples before training")
     default_device = "cuda" if torch.cuda.is_available() else "cpu"
     parser.add_argument(
         "--device",
@@ -169,20 +171,21 @@ def main():
         use_shuffle=False,
     )
 
-    log_packing_samples(train_dataset, tokenizer)
+    if args.log_packing:
+        log_packing_samples(train_dataset, tokenizer)
 
     if args.steps is not None:
         training_config.max_steps = args.steps
     else:
         training_config.max_steps = steps_for_epochs(
             len(train_dataset), training_config.batch_size,
-            training_config.accumulation_steps, args.epochs
-        )
+            training_config.accumulation_steps, args.epochs)
 
     model = GPT(model_config)
 
     print(f"pretrain: {len(train_dataset):,} windows, "
           f"{model.num_parameters():,} parameters")
+    exit()
     print(f"  {args.epochs:g} epoch(s) -> {training_config.max_steps:,} steps, "
           f"effective batch {training_config.batch_size * training_config.accumulation_steps}")
 

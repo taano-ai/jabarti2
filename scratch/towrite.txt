@@ -123,3 +123,14 @@ That's why gradient accumulation helps:
 - Process the next 24 windows → forward + backward.
 - Repeat 6 times.
 - Update weights once.
+<<<<<<< HEAD
+=======
+
+
+
+
+The flow is:
+1. PackedDataset: Each dataset[index] returns one dictionary representing one window.
+2. DataLoader: Fetches 3 windows (if batch_size=3), giving 3 dictionaries.
+3. collate_fn: Combines those 3 dictionaries into one batch dictionar
+>>>>>>> 8e73698 (Log packing condition)

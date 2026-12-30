@@ -11,6 +11,7 @@ class Tokenizer:
 
     def __init__(self, hf_tokenizer: HFTokenizer) -> None:
         self._tokenizer = hf_tokenizer
+        self._compiled = hf_tokenizer.compile()
 
     @classmethod
     def from_file(cls, path: Path = TOKENIZER_PATH) -> "Tokenizer":
@@ -23,20 +24,20 @@ class Tokenizer:
         return cls(HFTokenizer.from_file(str(path)))
 
     def normalize(self, text: str) -> str:
-        return self._tokenizer.normalizer.normalize_str(text)
+        return self._compiled.normalizer.normalize_str(text)
 
     def tokenize(self, text: str, add_special_tokens: bool = False) -> list[str]:
-        return self._tokenizer.encode(text, add_special_tokens=add_special_tokens).tokens
+        return self._compiled.encode(text, add_special_tokens=add_special_tokens).tokens
 
     def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
-        return self._tokenizer.encode(text, add_special_tokens=add_special_tokens).ids
+        return self._compiled.encode(text, add_special_tokens=add_special_tokens).ids
     def encode_batch(self, texts: list[str], add_special_tokens: bool = False) -> list[list[int]]:
-        encodings = self._tokenizer.encode_batch(
+        encodings = self._compiled.encode_batch(
             texts, add_special_tokens=add_special_tokens
         )
         return [encoding.ids for encoding in encodings]
     def decode(self, ids: list[int], skip_special_tokens: bool = True) -> str:
-        return self._tokenizer.decode(ids, skip_special_tokens=skip_special_tokens)
+        return self._compiled.decode(ids, skip_special_tokens=skip_special_tokens)
 
     @property
     def vocab_size(self) -> int:
