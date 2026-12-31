@@ -185,10 +185,9 @@ def main():
 
     print(f"pretrain: {len(train_dataset):,} windows, "
           f"{model.num_parameters():,} parameters")
-    exit()
-    print(f"  {args.epochs:g} epoch(s) -> {training_config.max_steps:,} steps, "
+    
+    print(f"{args.epochs:g} epoch(s) -> {training_config.max_steps:,} steps, "
           f"effective batch {training_config.batch_size * training_config.accumulation_steps}")
-
     final = None
 
     with Tracker(
@@ -202,13 +201,11 @@ def main():
             eval_loader=eval_loader,
             tracker=tracker,
             tokenizer=tokenizer,
-            device=args.device
-        )
+            device=args.device)
     
         if args.resume:
             trainer.step = load_checkpoint(
-                args.resume, model, trainer.optimizer, trainer.scheduler
-            )
+                args.resume, model, trainer.optimizer, trainer.scheduler)
             print(f"resumed {args.resume} at step {trainer.step:,} "
                   f"(optimizer and schedule restored)")
 
